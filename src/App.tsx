@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { Viewport } from './scene/RoomScene';
-import { BottomPanel } from './ui/BottomPanel';
+import { Overlay } from './ui/Overlay';
 import { Sidebar } from './ui/Sidebar';
 import { Toolbar } from './ui/Toolbar';
 import { useStore } from './store';
@@ -84,11 +84,11 @@ export default function App() {
             </div>
           )}
         </div>
-        <BottomPanel />
         <InspectTip />
         <HelpOverlay />
         <SmallScreenNotice />
       </main>
+      <Overlay />
     </div>
   );
 }

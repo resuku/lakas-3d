@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DECOR_GROUPS, DECOR_TYPES, findDecorType } from '../data/decor';
+import { DECOR_GROUPS, DECOR_TYPES, findDecorType, wadaDecorColors } from '../data/decor';
 import { FURNITURE_PRODUCTS } from '../data/products';
 import { getRoom } from '../data/rooms';
 import type { DecorItem, WallId } from '../model/types';
@@ -57,7 +57,8 @@ function Selected({ d, fit }: { d: DecorItem; fit: FitItem | null }) {
         </select>
       )}
       {t.variants && (
-        <select value={d.variant ?? t.variants[0].id} onChange={(e) => up({ variant: e.target.value })} disabled={!!d.productId} title="Szín / keret">
+        <select value={d.color ? '__color' : (d.variant ?? t.variants[0].id)} onChange={(e) => up({ variant: e.target.value, color: undefined })} disabled={!!d.productId} title="Szín / keret">
+          {d.color && <option value="__color">egyedi szín ({d.color})</option>}
           {t.variants.map((v) => (
             <option key={v.id} value={v.id}>
               {v.label}
@@ -114,6 +115,37 @@ function Selected({ d, fit }: { d: DecorItem; fit: FitItem | null }) {
   );
 }
 
+/** A változat Wada-palettájának színei a dekorra (minden helyiségben), és vissza. */
+function WadaDecor({ colors, id }: { colors: { name: string; hex: string }[]; id: number }) {
+  const s = useStore();
+  const tint = wadaDecorColors(s.decor, colors.map((c) => c.hex));
+  const tinted = s.decor.filter((d) => d.color).length;
+  return (
+    <Field label={`Wada ${id} a dekorra`}>
+      <div className="remix-wada">
+        {colors.map((c) => (
+          <span key={c.hex} className="remix-wada-color">
+            <span className="nav-swatch" style={{ background: c.hex }} /> {c.name}
+          </span>
+        ))}
+      </div>
+      <div className="row">
+        <button
+          onClick={() => tint.forEach((hex, did) => s.updateDecor(did, { color: hex }))}
+          disabled={!tint.size}
+          title="Párna, pléd, váza, tál, cserép, futószőnyeg minden helyiségben: a kombináció eredeti színei (a legvilágosabb a falé)"
+        >
+          Színek a dekorra ({tint.size})
+        </button>
+        <button onClick={() => s.decor.filter((d) => d.color).forEach((d) => s.updateDecor(d.id, { color: undefined }))} disabled={!tinted}>
+          Eredeti színek
+        </button>
+      </div>
+      {!tint.size && <p className="note">Előbb helyezz el párnát, plédet, vázát, tálat vagy cserepes növényt (Dekortárgyak, Növények).</p>}
+    </Field>
+  );
+}
+
 export function DecorPanel({ roomId }: { roomId: string }) {
   const s = useStore();
   const [ask, setAsk] = useState(false);
@@ -143,6 +175,7 @@ export function DecorPanel({ roomId }: { roomId: string }) {
         </div>
       )}
       <p className="note">Jelzésszerű formák „mutatóba” – nem termékek. Válassz egy elemet: a 3D nézetben halvány előnézet követi az egeret, kattintásra a helyére kerül. Mozgatás: az <b>M</b> billentyűt nyomva tartva húzd az elemet (falon a fal mentén, padlón a padlón vagy bútorra); a kijelölt elem lent is hangolható. Az akusztikus panelekhez katalógustermék is rendelhető. A listában ◇: aljavaslatból betöltött elem, ⚠: a színe elüt a javaslat színvilágától.</p>
+      {v.wada && <WadaDecor colors={v.wada.colors} id={v.wada.id} />}
       {DECOR_GROUPS.map((g) => (
         <Field key={g.id} label={g.label}>
           <div className="decor-types">

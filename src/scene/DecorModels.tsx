@@ -432,7 +432,7 @@ export function DecorModel({ item }: { item: DecorItem }) {
   if (!t) return null;
   const v = t.variants?.find((x) => x.id === item.variant) ?? t.variants?.[0];
   const p = findFurniture(item.productId);
-  const color = p?.hex ?? v?.hex ?? '#c9b9a0';
+  const color = p?.hex ?? item.color ?? v?.hex ?? '#c9b9a0';
   const w = mm(item.w ?? t.w);
   const h = mm(item.h ?? t.h);
   if (t.group === 'plant') return <Plant t={t} h={h} color={color} />;

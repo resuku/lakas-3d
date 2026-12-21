@@ -128,3 +128,24 @@ for (const t of DECOR_TYPES)
   t.fit = t.variants === FRAME || t.variants === WOOD || t.id === 'falilora' ? 'wood' : t.id === 'lampas' ? 'metal' : t.variants ? 'sofa' : undefined;
 
 export const findDecorType = (id: string) => DECOR_TYPES.find((t) => t.id === id);
+
+/** Átszínezhető dekor (textil, kerámia, cserép): ide kerülhet a Wada-paletta egy színe (DecorItem.color). */
+export const TINTABLE = new Set(DECOR_TYPES.filter((t) => t.variants === FELT || t.variants === CERAMIC).map((t) => t.id));
+
+/**
+ * A Wada-paletta színei a dekorra (2026-12-21): három- vagy négyszínű kombinációnál a legvilágosabb (a fal iránya)
+ * kimarad; a többi a legtelítettebbtől kezdve, körbe. Csak az átszínezhető, termék nélküli elemek kapnak színt.
+ */
+export function wadaDecorColors(items: { id: string; type: string; productId?: string }[], colors: string[]): Map<string, string> {
+  const lab = colors.map((hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    return { hex, L: 0.2126 * r + 0.7152 * g + 0.0722 * b, C: Math.max(r, g, b) - Math.min(r, g, b) };
+  });
+  const lightest = lab.reduce((a, x) => (x.L > a.L ? x : a), lab[0]);
+  const use = (lab.length >= 3 ? lab.filter((x) => x !== lightest) : lab).sort((a, b) => b.C - a.C);
+  const out = new Map<string, string>();
+  let i = 0;
+  for (const d of items) if (TINTABLE.has(d.type) && !d.productId && use.length) out.set(d.id, use[i++ % use.length].hex);
+  return out;
+}

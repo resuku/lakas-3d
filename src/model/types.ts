@@ -353,6 +353,8 @@ export interface DecorItem {
   variant?: string;
   /** Akusztikus panelnél a katalógustermék (products/furniture.json, acousticPanel). */
   productId?: string;
+  /** Egyedi szín (hex), a típus színváltozata helyett – pl. a Wada-paletta színe a dekorra (2026-12-21). */
+  color?: string;
   /** Aljavaslatból betöltött elem (pl. 'sub:j5-a'): aljavaslat-váltáskor cserélődik; a saját elemeknél hiányzik. */
   origin?: string;
 }
@@ -703,6 +705,8 @@ export interface Variant {
   lightPlanId?: string;
   /** Visszajelzések név szerint (kedvenc, megjegyzés) – a konfigurációs fájllal gyűjthetők. */
   feedback?: Record<string, { fav?: boolean; note?: string; at?: string }>;
+  /** Hozzáillő változat Wada-palettája (a kombináció száma és színei), ha abból készült – a dekor átszínezéséhez. */
+  wada?: { id: number; colors: { name: string; hex: string }[] };
   door: string;
   /** Ajtólap kialakítása; hiányában sima. */
   doorStyle?: DoorStyle;

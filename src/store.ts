@@ -12,6 +12,8 @@ import type { DecorItem, LightPlan, LightSettings, Variant } from './model/types
 
 /** Egy nézet, vagy két nézet egymás mellett ugyanarról: bal a fényjelenet, jobb a termékhű nézet. */
 export type ViewMode = 'single' | 'split';
+/** A teljes képernyős lapok: összevetés, szavazás és a kimutatások lapjai (ui/Overlay.tsx). */
+export type OverlayId = 'compare' | 'vote' | 'products' | 'takeoff' | 'doors' | 'budget' | 'samples' | 'electrical' | 'checks' | 'data';
 /** Az oldalsáv fülei (v17 óta feladat szerint): felületek, világítás, berendezés, továbbiak. */
 export type SidebarTab = 'surfaces' | 'light' | 'furnish' | 'more';
 export type Theme = 'system' | 'light' | 'dark';
@@ -93,6 +95,12 @@ interface State {
   camSync: CamPose & { from: string; n: number };
   /** Bejárás (WASD) mód; nem mentődik. */
   walk: boolean;
+  /** Teljes képernyős lap (Összevetés, Kimutatások); nem mentődik. */
+  overlay: OverlayId | null;
+  /** Szűkített lista az összevetéshez és a szavazáshoz (változatazonosítók). */
+  shortlist: string[];
+  /** Páros szavazatok név szerint: kulcs a két változat azonosítója ábécérendben, „a|b”; `w` a nyertes (vagy '=' döntetlen). */
+  votes: Record<string, Record<string, { w: string; at: string }>>;
 
   setRoom(id: string): void;
   setViewMode(m: ViewMode): void;
@@ -137,6 +145,10 @@ interface State {
   setFeedback(variantId: string, patch: { fav?: boolean; note?: string }): void;
   /** Más konfigurációs fájljából a visszajelzések (és az ott létrehozott új változatok) átvétele. */
   mergeFeedback(data: unknown): string;
+  setOverlay(o: OverlayId | null): void;
+  setShortlist(ids: string[]): void;
+  /** Saját szavazat egy párra (viewerName néven); null: a szavazat törlése. */
+  vote(a: string, b: string, winner: string | null): void;
   setInspect(fn: (i: State['inspect']) => State['inspect']): void;
   /** Konfigurációs fájl betöltése; hibánál a hiba szövegét adja vissza. */
   loadConfig(data: unknown): string | null;
@@ -167,11 +179,13 @@ function initialSettings() {
     activeSubId: null as string | null,
     decor: [] as DecorItem[],
     planFollowsVariant: true,
+    shortlist: [] as string[],
+    votes: {} as State['votes'],
   };
 }
 
 /** A mentett állapot verziója (localStorage és konfigurációs fájl). */
-export const STORE_VERSION = 20;
+export const STORE_VERSION = 21;
 
 /** A v6-ban törölt alapváltozatok (halszálkás J3, J12; termék nélküli A/B/C koncepciók) és terveik. */
 const REMOVED_VARIANTS = ['v-meleg', 'v-japandi', 'v-zsalya', 'j3-homok-agyag', 'j12-mediterran'];
@@ -195,6 +209,8 @@ const PERSISTED_KEYS = [
   'activeSubId',
   'decor',
   'planFollowsVariant',
+  'shortlist',
+  'votes',
 ] as const;
 type Persisted = Pick<State, (typeof PERSISTED_KEYS)[number]>;
 
@@ -239,6 +255,8 @@ export function smallDevice() {
 // v15: JR-javaslatok (meglévő laminált; jr1–jr5, terveik ljr1–ljr5) a mentett változatok és tervek végére; a változat
 //      járólapos zónája (`hallFloor`) és saját lehetőségei (`choices`) új, nem kötelező mezők
 // v16: JF-javaslatok (fekete részletek; jf1–jf6, terveik ljf1–ljf6) a mentett változatok és tervek végére
+// v21: összevetés és szavazás (2026-12-21): szűkített lista (`shortlist`) és páros szavazatok (`votes`), alapból üresek;
+//      a dekorelem egyedi színe (`color`) és a változat Wada-palettája (`wada`) új, nem kötelező mezők
 // v20: stílusvonalak (2026-11-26): új javaslatok – JF7–JF12, JS1–JS5, JM1–JM4, JP1–JP5 – és terveik a mentett változatok
 //      és tervek végére (a választó csoportjai a VARIANT_GROUPS-ból jönnek, a tárolt formát nem érintik)
 // v19: a nappali kanapéja alapból L alakú (user, 2026-11-26): a mentett „egyenes” (a korábbi alapérték) „chaise” lesz
@@ -276,6 +294,8 @@ function migrateState(persisted: unknown, version: number) {
     furniturePicks?: Record<string, string>;
     furnitureFollowsVariant?: boolean;
     activeSubId?: string | null;
+    shortlist?: string[];
+    votes?: Record<string, Record<string, { w: string; at: string }>>;
   };
   if (version < 3 && s.variants) {
     const fresh = new Map(DEFAULT_VARIANTS.filter((v) => v.id.startsWith('j')).map((v) => [v.id, v]));
@@ -361,6 +381,10 @@ function migrateState(persisted: unknown, version: number) {
       s.lightPlans = [...s.lightPlans, ...clone(DEFAULT_LIGHT_PLANS.filter((p) => p.id.startsWith('ljf') && !have.has(p.id)))];
     }
   }
+  if (version < 21) {
+    if (!Array.isArray(s.shortlist)) s.shortlist = [];
+    if (!s.votes || typeof s.votes !== 'object') s.votes = {};
+  }
   if (version < 20) {
     const NEW_V = /^(jf(7|8|9|10|11|12)|js\d+|jm\d+|jp\d+)-/;
     const NEW_P = /^l(jf(7|8|9|10|11|12)|js\d+|jm\d+|jp\d+)$/;
@@ -410,6 +434,7 @@ export const useStore = create<State>()(
       camRequest: { key: '0', n: 0 },
       camSync: { pos: [0, 0, 0], target: [0, 0, 0], from: '', n: 0 },
       walk: false,
+      overlay: null,
       placing: null,
       selectedDecor: null,
       decorPreview: null,
@@ -545,6 +570,8 @@ export const useStore = create<State>()(
         const theirs = (migrateState(clone(data.state), data.version) as Partial<Persisted>).variants ?? [];
         let notes = 0;
         let added = 0;
+        let votes = 0;
+        const theirVotes = (migrateState(clone(data.state), data.version) as Partial<Persisted>).votes ?? {};
         set((s) => {
           const mine = new Map(s.variants.map((v) => [v.id, v]));
           for (const t of theirs) {
@@ -563,9 +590,17 @@ export const useStore = create<State>()(
             }
             mine.set(t.id, { ...m, feedback: fb });
           }
-          return { variants: [...mine.values()] };
+          const vs = clone(s.votes);
+          for (const [who, pairs] of Object.entries(theirVotes)) {
+            const cur = (vs[who] = vs[who] ?? {});
+            for (const [k, x] of Object.entries(pairs)) {
+              if (!cur[k] || x.at >= cur[k].at) cur[k] = x;
+              votes++;
+            }
+          }
+          return { variants: [...mine.values()], votes: vs };
         });
-        return `${notes} visszajelzés${added ? ` és ${added} új változat` : ''} átvéve.`;
+        return `${notes} visszajelzés${votes ? `, ${votes} páros szavazat` : ''}${added ? ` és ${added} új változat` : ''} átvéve.`;
       },
       loadConfig: (data) => {
         if (!isConfigFile(data)) return 'A fájl nem a Lakás 3D konfigurációs fájlja.';
@@ -580,6 +615,17 @@ export const useStore = create<State>()(
         set((s) => ({ ...merged, walk: false, camRequest: { key: merged.whole ? 'overview' : '0', n: s.camRequest.n + 1 } }));
         return null;
       },
+      setOverlay: (o) => set({ overlay: o, walk: false }),
+      setShortlist: (ids) => set({ shortlist: [...new Set(ids)] }),
+      vote: (a, b, winner) =>
+        set((s) => {
+          const name = s.viewerName.trim() || 'én';
+          const k = [a, b].sort().join('|');
+          const mine = { ...(s.votes[name] ?? {}) };
+          if (winner === null) delete mine[k];
+          else mine[k] = { w: winner, at: new Date().toISOString() };
+          return { votes: { ...s.votes, [name]: mine } };
+        }),
       setInspect: (fn) => set((s) => ({ inspect: fn(s.inspect) })),
       resetAll: () => set((s) => ({ ...initialSettings(), walk: false, camRequest: { key: '0', n: s.camRequest.n + 1 } })),
     }),

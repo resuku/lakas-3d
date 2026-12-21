@@ -960,7 +960,7 @@
       "label": "Új mennyezeti kiállás – a kanapé és a TV fölött",
       "state": "new",
       "light": "L-N1",
-      "note": "User, 2026-11-05: az új terv két külön mennyezeti kiállással számol. Jelenleg nincs mennyezeti kiállás (N-M020: valószínűleg volt, de eltakarták); a gipszkarton koszorú LED-je működik. A pont a modell lámpahelyőrzőjén (L-N1) van, ahol a világítási tervek lámpája is."
+      "note": "User, 2026-11-05: az új terv két külön mennyezeti kiállással számol. Jelenleg nincs mennyezeti kiállás (N-M020: valószínűleg volt, de eltakarták); a gipszkarton koszorú LED-je működik. A koszorút bontjuk (user, 2026-12-21), ezért a LED-je sem marad. A pont a modell lámpahelyőrzőjén (L-N1) van, ahol a világítási tervek lámpája is."
     },
     {
       "id": "MK2",
@@ -1032,7 +1032,7 @@
   ],
   "missing": [
     "Kontrollmérés a dolgozó felőli falig: a közlekedő felőli fal mentén (a radiátoros saroktól) és a hosszú fal mentén, padló közelében.",
-    "Mennyezet: a körbefutó gipszkarton koszorú LED-sávval (ND-001) bontása vizsgálandó; a modell sík mennyezettel számol.",
+    "Mennyezet: a körbefutó gipszkarton koszorú LED-sávval (ND-001) – user, 2026-12-21: bontjuk (napló: ND-016). A modell sík mennyezettel számol (a bontás utáni állapot); a koszorú LED-jének betáplálása a bontással megszűnik, a helyreállítás (glettelés, festés) a mennyezeten nincs külön modellezve.",
     "Klíma kiállása (mélysége) nincs mérve.",
     "Radiátor falhézaga és csőbekötése fotóbecslés.",
     "Falvastagságok: a közlekedő felőli kb. 180 mm (szkennelésből levezetve), a többi feltételezés.",
