@@ -40,7 +40,7 @@ export function HelpOverlay() {
             A <b>Berendezés</b> fül <b>Illő bútorszínek</b> csoportja mutatja, milyen színű kanapé és bútor illik az adott javaslathoz.
           </li>
           <li>
-            Bátran kísérletezz: a <b>Hozzáillő…</b> gombbal bepipálhatod, ami tetszik (pl. ajtó, padló), és a program ezekhez illő új színösszeállításokat ajánl valós termékekből; a <b>Műveletek → Másolat</b> saját másolatot készít. A <b>Felületek</b> fülön egy sorra (fal, padló, ajtó…) kattintva nyílik a katalógus; a <b>Vissza</b> gomb (vagy Esc) visz vissza a listához.
+            Bátran kísérletezz: a <b>Hozzáillő…</b> gombbal bepipálhatod, ami tetszik (pl. ajtó, padló), és a program ezekhez illő új színösszeállításokat ajánl valós termékekből (a beépített javaslatok vagy Sanzo Wada színkombinációi alapján); a <b>Műveletek → Másolat</b> saját másolatot készít. A <b>Felületek</b> fülön egy sorra (fal, padló, ajtó…) kattintva nyílik a katalógus; a <b>Vissza</b> gomb (vagy Esc) visz vissza a listához.
           </li>
         </ul>
         <h3>Berendezés és dekor</h3>
@@ -66,8 +66,14 @@ export function HelpOverlay() {
           <li>
             A <b>Továbbiak</b> fülön a <b>Konfiguráció mentése</b> gombbal egy fájlba mented – ezt küldd vissza. A beállításaid ebben a böngészőben is megmaradnak.
           </li>
+          <li>
+            A felső eszköztár <b>Összevetés</b> gombja: a kedvencekből szűkített lista, a változatok egymás mellett ugyanabból a nézőpontból (a ≠ jelű sorokban térnek el), és <b>páros szavazás</b> – „melyik tetszik jobban?”. A szavazatok is a konfigurációs fájllal mennek.
+          </li>
+          <li>
+            A <b>Kimutatások</b> menüben vannak a termékek és a bevásárlólista, az anyagkiírás szakmánként, az ajtók nyílásonként, a költségkeret, a mintalista és a villanyszerelői pontlista – nyomtathatók, CSV-be menthetők.
+          </li>
         </ul>
-        <p className="note">A színek képernyős közelítések, a mennyiségek és árak becslések. A Súgó gombbal ez az ablak bármikor újra előhozható. A tervezői részletek (méretek, források, ellenőrzések) a Beállítások menüben kapcsolhatók be.</p>
+        <p className="note">A színek képernyős közelítések, a mennyiségek és árak becslések. A Súgó gombbal ez az ablak bármikor újra előhozható. A tervezői részletek (méretek, források, ellenőrzések) a Beállítások menüben kapcsolhatók be; az ellenőrzések és a források ilyenkor a Kimutatások menüben vannak.</p>
         <button className="on" onClick={close}>
           Kezdjük
         </button>

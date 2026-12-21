@@ -121,7 +121,7 @@ A modellszín eredete minden terméknél jelölve van:
 
 A Felületek fülön a sorra kattintva nyíló szerkesztő „Katalógus” részéből lehet választani. A padlónál a lapméret, az ajtónál
 a kialakítás (sima, marással, üvegbetétes) is átkerül a modellbe. A függöny kétrétegű is lehet:
-áttetsző réteg a fal felőli sínen, előtte a vastag függöny. A változatban használt termékek az alsó panel Termékek fülén látszanak, árral és
+áttetsző réteg a fal felőli sínen, előtte a vastag függöny. A változatban használt termékek a Kimutatások menü Termékek lapján látszanak, árral és
 linkkel. Ha egy felület színét kézzel módosítod, a termék-hozzárendelés törlődik.
 
 A J-kezdetű változatok (16 db, J1–J16) javaslatok ezekből a termékekből („kész”, berendezetlen állapot: fal,
@@ -229,13 +229,62 @@ szkriptek fejlécében olvasható.
   kiinduló változat bepipált elemei (falszín, kiemelt falak, padló, járólapos zóna, ajtók, kilincs, szegélyléc, függöny,
   világítási terv) maradnak, a többihez 4 jelölt készül valós katalógustermékekből. Minden jelölthöz egy „minta” tartozik: az a
   beépített javaslat, amelyik a megtartott elemekhez a legközelebb áll (OKLab ΔE); a szabad elemek célszíne a mintáé, a kilincs,
-  a szegély módja, az ágytextil és a világítási terv is onnan jön. A termékek pontozása: távolság a célszíntől + a beépített
-  javaslatokban előforduló arányokon (fal világossága és árnyalata, padló–fal, fal–kiemelés, padló–ajtó, fal–függöny, járólap)
-  kívül eső rész + véletlen szórás. Eltérés: kicsi (a minta a kiinduló változathoz is közel áll, rokon árnyalatok), közepes, nagy
+  a szegély módja, az ágytextil és a világítási terv is onnan jön. A termékek pontozása: távolság a célszíntől + az arányszabályok
+  pontjai (lent) + véletlen szórás. Eltérés: kicsi (a minta a kiinduló változathoz is közel áll, rokon árnyalatok), közepes, nagy
   (a minta távol áll, a kiemelésnek érezhetően el kell térnie; a padló lerakási mintája és a fa falpanel helye is a mintáé).
   Kis–közepes eltérésnél a kiemelt falak helye és a fa falpanel a kiinduló változaté. A „Megnézem” egyetlen vázlatváltozatba
   tölti a jelöltet (a bútor és a világítás igazodik), a „Mentés” megtartja, az „Elvetés” törli. A tartományon kívüli arányokat a
   jelölt figyelmeztetésként mutatja; semmit nem tilt. Gépi összeállítás, nem lakberendezői javaslat.
+  - Arányszabályok (felülvizsgálva 2026-12-21): ajánlások, pontlevonással és figyelmeztetéssel. *Tartomány* (a beépített
+    javaslatokban előforduló min–max): fal világossága és telítettsége, padló–fal világosság, kiemelt fal világossága,
+    telítettsége és eltérése a faltól, ajtó telítettsége, függöny világossága, telítettsége és eltérése a faltól, fátyol. Ezek a
+    saját javaslatainkból tanulnak („hasonlít-e az eddigiekre”). A túllépést a szabály saját tűrése méri (látható különbséghez
+    kötve, nem a tartomány szélességéhez); több kiemelt fal átlagolódik. *Alapelv* (rögzített küszöb): fa a fán „majdnem
+    egyezik” (faajtó–fapadló, fa falpanel–fapadló: ΔE 0,015–0,065), alaptónus-ütközés (meleg és kékes-hideg: fal–padló,
+    járólap–padló), három erős szín egyszerre (kiemelés, függöny, színes ajtó), járólap rögzített kerete (9 javaslatból nem lehet
+    tartományt tanulni), a fal meleg iránya (stílusajánlás, csak valóban színes falra). Kimaradt az ajtó–padló világosság (a
+    fekete és a fehér ajtó miatt szinte mindent lefedett) és a járólap–padló „majdnem egyezés” (eltérő anyagnál a közeli tónus
+    átmenet; épp a meglévő járólapra és laminátra szólt volna). A beépített javaslatok közül a fa a fán szabály 7-nél jelez
+    (J3, J7, JS4, JM2, JP1, JP5, JR3); fejlesztői konzolban: `__lakas.remixAudit(változat)`.
+  - Színforrás: beépített javaslatok vagy Wada-paletták (2026-12-21). Sanzo Wada „A Dictionary of Color Combinations” 348
+    kombinációja (`src/data/wada.json`, `scripts/gen/gen_wada.mjs`; adat: mattdesl/dictionary-of-colour-combinations, MIT, a
+    CMYK nyomdai profillal átszámolva – a dblodorn-féle változat egyszerű képlettel túl élénk). Szerepek: a legvilágosabb szín
+    adja a falat (L 0,90–0,95, tompítva; nem meleg árnyalatnál szinte semleges), a többiből a legkevésbé telített a kiemelés
+    (króma ≤ 0,085), a következő a függöny, a legtelítettebb az ágytextil. A padló, az ajtó, a kilincs, a szegély, a járólap, a
+    fa falpanel és a világítás a beépített mintából jön. A palettaválasztás a bepipált színes elemhez (kiemelés, függöny,
+    színes ajtó) és a megtartott padlóhoz közeli színt tartalmazó kombinációt részesíti előnyben, a harsányat kevésbé. A
+    jelölt kártyája és leírása a kombináció eredeti színeit is mutatja kis felületre (párna, pléd, váza, kép). A mentett változat
+    megőrzi a palettát (`wada`); a Berendezés fül Dekor csoportjában a „Színek a dekorra” gomb a párnákra, plédre, vázákra,
+    tálakra, cserepekre és a futószőnyegre teszi a kombináció színeit (a legvilágosabb a falé; `DecorItem.color`), az „Eredeti
+    színek” visszaállít.
+  - Minták (2026-12-21): a beépített javaslatok mellett a saját változatok (másolatok, mentett Hozzáillő változatok) is lehetnek
+    minták – kapcsolható, alapból be; a kedvencek kis előnyt kapnak.
+- Összevetés és szavazás (2026-12-21; `src/ui/Compare.tsx`, `src/lib/snapshots.ts`; eszköztár → Összevetés): szűkített lista
+  (`shortlist`, a kedvencekből vagy kézzel), a változatok egymás mellett, alatta elemenként (≠: eltér), becsült anyagköltséggel,
+  az arányszabályok figyelmeztetéseivel, a kedvencekkel és a szavazati aránnyal. A képeket a program a fő nézet jelenlegi
+  helyiségéből és nézőpontjából készíti: sorban betölti a változatokat (a saját bútorukkal és világításukkal), majd mindent
+  visszaállít; a képek csak a memóriában vannak. Páros szavazás név szerint (`votes`: a pár két azonosítója → nyertes vagy
+  döntetlen, dátummal); a rangsor párosonként 1 / ½ / 0 pontból, a lejátszott párokhoz viszonyítva. A szavazatok a konfigurációs
+  fájllal utaznak, a „Visszajelzések átvétele” összesíti őket (store v21).
+- Kimutatások (2026-12-21; `src/ui/Reports.tsx`, `src/lib/reports.ts`, `src/lib/elecList.ts`; eszköztár → Kimutatások ▾): külön,
+  teljes képernyős lapon – a fő nézetben nincs alsó panel. Nyomtathatók (csak a lap tartalma), a táblák CSV-be menthetők.
+  - Termékek: a változat termékei, lámpái, bútorai és a bevásárlólista (CSV) – a korábbi alsó panelről.
+  - Anyagkiírás szakmánként: festő (helyiségenként és színenként m², liter), fa falpanel, burkoló (járólap nettó és rendelési
+    m², lábazat fm), padló (m², szegélyléc fm az ajtók, átjárók és a megmaradó gardrób nélkül), profilok és küszöbök
+    (burkolatváltás, csatlakozás a konyha, fürdő, WC, tároló és bejárat meglévő burkolatához). Ragasztó, fuga, alapozó, glett:
+    a gyártói kiadósság és a helyszíni felmérés szerint – nincs kitalált szám.
+  - Ajtók nyílásonként (AJ-01 … AJ-08, BE-01): falnyílás és ajtólap mérete státusszal, nyitásirány (balos / jobbos abból az
+    irányból, amerre nyílik – a mérvadó adat abból a helyiségből, amerre a lap nyílik), teendő (csere, opcionális új lap,
+    nyitott tok, a tároló takarása), termék.
+  - Költségkeret: a handoff 2. fejezetének keretszámai (10 M Ft plafon; villamos 2,0–2,5 M; burkolás, festés, bontás,
+    szállítás 2,0–2,5 M; konszignáció és termékek kb. 5,0 M) és a változatok becsült anyagköltsége (a saját világítási tervvel
+    és a hozzá illő bútorokkal; az aktívnál a tényleges beállítással) csoportonként, sávdiagrammal.
+  - Mintalista: a szűkített lista (vagy az aktív változat) festékteszterei, padló-, járólap-, ajtó-, falpanel- és
+    függönymintái, bolttal, linkkel és azzal, melyik változatban szerepelnek.
+  - Villanyszerelői pontlista: helyiségenként felülnézeti rajz és táblázat – a napló villamos pontjai (meglévő, tervezett,
+    lezárt) a megnevezett sarokponttól mért hellyel és magassággal (státusszal), és a választott világítási terv lámpáinak
+    kiállásai (mennyezeti: egyezik-e a meglévő kiállással; fali; álló- és asztali lámpánál a legközelebbi dugalj).
+  - Ellenőrzések, Adatok és források (tervezői módban): a korábbi alsó panel fülei, az aktuális helyiségre.
 - Alaphelyzet (Továbbiak fül): minden beállítás és változat vissza a kezdetire, megerősítéssel.
 - Nyitott lehetőségek (`src/data/choices.ts`): még eldöntetlen műszaki megoldások a színváltozattól
   függetlenül kapcsolva – a háló klímájának három jelölt helye (A ágyfal, B radiátor fölött, C ajtófal)
@@ -282,7 +331,7 @@ szkriptek fejlécében olvasható.
 - Konfiguráció mentése / betöltése (oldalsáv alja): a teljes beállítás JSON-fájlban (`app`, `version`, `savedAt`, `state`);
   régebbi fájlt a tárolt állapottal azonos migráció hoz a mostani formára. A néző-szintű beállítások (név, nézetmód,
   könnyített megjelenítés, termékhű nézet, súgó) nem kerülnek a fájlba.
-- Bevásárlólista (Termékek fül, CSV, Excelhez pontosvesszővel): az aktív változat és világítási terv termékei becsült
+- Bevásárlólista (Kimutatások → Termékek, CSV, Excelhez pontosvesszővel): az aktív változat és világítási terv termékei becsült
   mennyiséggel és összeggel (`src/lib/shopping.ts`: padló +10 %, festék 2 réteg / 12 m²/l, függöny kétszeres ráncolás, izzók foglalat szerint).
 - Berendezési javaslat (`src/data/furnishing.ts`, `src/lib/furnish.ts`): a nappaliban kanapé (egyenes ágyazható + puff, vagy L alakú –
   2026-11-26 óta ez az alapértelmezés, 250–270 cm-es méretkerettel, store v19 –: a chaise az erkély felé – legfeljebb kb. 180 cm-es ággal, az ellenőrzés méri az erkélyajtó vonalához – vagy az étkező felé; sarokkanapénál a rövid ágnak is van háttámlája), a falra szerelt TV alatt alacsony TV-szekrény vagy TV-fal (az elemek
@@ -300,7 +349,7 @@ szkriptek fejlécében olvasható.
   bútor háta a falnál marad, a székek az asztalhoz, az éjjeliszekrények az ágyhoz igazodnak. A panel jelzi, hogyan illik a termék színe
   az aktív változathoz (a legközelebbi bútor-színvilág minta ítélete). A „Javasolt termékek (★)” gomb a konszignáció-tervezetet tölti be
   (`FURNITURE_PROPOSAL`: termékhelyenként javasolt termék, alternatívák és indoklás) – javaslat, nem döntés; a V15 napló Konszignáció lapján
-  „Jelölt – 3D-tervezet (nem jóváhagyott)” sorokként is szerepel. A választott bútorok a Termékek fülön és a bevásárlólistában is megjelennek. Az ellenőrzések jelzik a radiátor előtti
+  „Jelölt – 3D-tervezet (nem jóváhagyott)” sorokként is szerepel. A választott bútorok a Termékek lapon és a bevásárlólistában is megjelennek. Az ellenőrzések jelzik a radiátor előtti
   zónába, az erkélyajtó megközelítésébe és az ajtólap ívébe lógó bútort, mérik az ajtók előtti szabad helyet és a fontosabb közöket
   (Méretek rétegen is).
 - Aljavaslatok (`src/data/subVariants.ts`, `src/lib/subs.ts`): a kiemelt J1–J3 javaslathoz öt-öt (pl. J1-A … J1-E: klasszikus étkező,
@@ -468,7 +517,7 @@ A tároló commitjai a GitHub noreply címével készülnek (tárolószintű `gi
 
 ## Következő lépések
 
-1. Beépített LED-sávok (médiafal, polcok, mennyezeti koszorú) a bútorokkal együtt; a kiválasztott festékek, padló- és ajtódekorok fizikai mintáinak fotója szürkekártyával.
+1. Beépített LED-sávok (médiafal, polcok) a bútorokkal együtt – a mennyezeti koszorút bontjuk (user, 2026-12-21); a kiválasztott festékek, padló- és ajtódekorok fizikai mintáinak fotója szürkekártyával.
 2. A közlekedő hosszának közvetlen mérése; a WC- és fürdőajtó nyitásiránya; falvastagságok (lásd a helyiségek „missing” listáját).
 3. A bútor-konszignáció átvezetése a naplóba jóváhagyás után; az aljavaslatok a többi J-javaslathoz, ha az irány beválik.
 4. Ütközésjelzés a dekor és a bútorok között; a kiegészítő bútorokhoz (tálaló, polcok, előszoba) katalógustermékek.

@@ -23,6 +23,7 @@ export interface Clash {
 function decorColor(d: DecorItem, t: DecorType): { hex: string; label: string } | null {
   const p = findFurniture(d.productId);
   if (p) return { hex: p.hex, label: p.colorName ?? p.hex };
+  if (d.color) return { hex: d.color, label: `egyedi szín ${d.color}` };
   const v = t.variants?.find((x) => x.id === d.variant) ?? t.variants?.[0];
   return v ? { hex: v.hex, label: v.label } : null;
 }

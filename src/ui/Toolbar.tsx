@@ -6,6 +6,7 @@ import type { Status } from '../model/types';
 import { useStore, useVariant } from '../store';
 import { Popover, Segmented, Toggle } from './controls';
 import { screenshot } from './files';
+import { REPORT_TABS } from './Reports';
 
 // Eszköztár a 3D nézet fölött: mit és honnan látunk – helyiség, nézőpont, bejárás, fényjelenet, nézetmód, rétegek,
 // képernyőkép. (2026-11-26 előtt ez az oldalsáv Nézet fülén volt.)
@@ -118,8 +119,22 @@ export function Toolbar() {
         {!s.details && <p className="note">További rétegek (adatbiztonság, méretek, villamosság) a tervezői módban – Beállítások.</p>}
       </Popover>
 
-      <button className="tb-right" onClick={() => screenshot(shotName())} title="A 3D nézet mentése PNG-képként">
-        Kép mentése
+      <span className="tb-right" />
+      <button onClick={() => s.setOverlay('compare')} title="Szűkített lista: változatok egymás mellett, ugyanabból a nézőpontból; páros szavazás a családnak">
+        Összevetés{s.shortlist.length ? ` (${s.shortlist.length})` : ''}
+      </button>
+      <Popover label="Kimutatások ▾" align="right" title="Termékek, anyagkiírás, ajtók, költségkeret, mintalista, villanyszerelői pontlista – külön, teljes képernyős lapon">
+        <div className="menu-list">
+          {REPORT_TABS.filter((t) => !t.details || s.details).map((t) => (
+            <button key={t.id} onClick={() => s.setOverlay(t.id)} title={t.hint}>
+              <b>{t.label}</b>
+              <small>{t.hint}</small>
+            </button>
+          ))}
+        </div>
+      </Popover>
+      <button onClick={() => screenshot(shotName())} title="A 3D nézet mentése PNG-képként">
+        Kép ⤓
       </button>
     </div>
   );

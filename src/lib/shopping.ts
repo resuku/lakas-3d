@@ -29,7 +29,7 @@ export interface ShoppingRow {
 /** Festék: 2 réteg, 12 m²/l (óvatos kiadósság); padló: 10 % ráhagyás; függöny: kétszeres ráncolás. */
 export const ASSUME = { coats: 2, m2PerLitre: 12, floorWaste: 1.1, fullness: 2 };
 
-const priceNum = (p?: string) => {
+export const priceNum = (p?: string) => {
   const m = p?.match(/^([\d\s]+)\s*Ft/);
   return m ? Number(m[1].replace(/\s/g, '')) : undefined;
 };
@@ -39,7 +39,7 @@ const ft = (n: number) => `${Math.round(n).toLocaleString('hu-HU')} Ft`;
 const dec = (n: number, digits = 1) => (digits === 0 && !Number.isInteger(n) ? n.toFixed(1) : n.toFixed(digits)).replace('.', ',');
 
 /** Falfelület helyiségenként (m², nyílások nélkül), a teljes falat takaró gardrób mögötti fal nélkül. */
-function wallAreas(room: Room) {
+export function wallAreas(room: Room) {
   const { H } = roomDims(room);
   const frames = wallFrames(room);
   const out: Record<string, number> = {};
